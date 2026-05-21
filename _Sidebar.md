@@ -2,7 +2,7 @@
 - [Quick Start](Quick-Start)
 - [Setup and Flashing](Setup-and-Flashing)
 - [Troubleshooting](Troubleshooting)
-- [Remote Sessions](Remote-Sessions)
+- [Lab Mode](Lab-Mode)
 - [Build](Build)
 - [Protocol](Protocol)
 - [Changelog](Changelog)
