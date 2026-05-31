@@ -10,6 +10,15 @@ Start with:
 .\couchlink.exe doctor
 ```
 
+For the normal guided view, run:
+
+```powershell
+.\couchlink.exe
+```
+
+The **My Picos** section shows saved Picos and whether each one is currently
+ready on Wi-Fi, visible in USB debug mode, or not seen.
+
 For a live log view:
 
 ```powershell
@@ -23,6 +32,34 @@ For a shareable support bundle:
 ```
 
 The bundle includes recent logs and diagnostic output. It does not include Wi-Fi credentials or SSID.
+
+## Pico Debug And Recovery
+
+If the Pico feels "lost", use the debug menu first:
+
+```powershell
+.\couchlink.exe debug
+```
+
+The menu checks all three recoverable states:
+
+- **Wi-Fi/controller mode**: the normal running mode. The bridge can ask this Pico to reboot into USB debug mode.
+- **USB debug mode**: the setup USB serial mode. From here you can read logs, change Wi-Fi, switch back to Wi-Fi/controller mode, or enter BOOTSEL.
+- **BOOTSEL firmware mode**: the hardware fallback used by firmware update.
+
+Useful direct commands:
+
+```powershell
+.\couchlink.exe debug --status
+.\couchlink.exe debug --to-usb-debug
+.\couchlink.exe debug --to-wifi --port COM3
+.\couchlink.exe debug --to-bootsel
+.\couchlink.exe bootsel --port COM3
+.\couchlink.exe debug --logs
+```
+
+If none of those modes show a Pico, use BOOTSEL flashing. Hold BOOTSEL while
+plugging the Pico into this PC, then run the guided firmware update.
 
 ## Setup Cannot Find The Pico In BOOTSEL
 
@@ -43,12 +80,18 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 
 This happens after flashing if the Pico did not boot the firmware setup mode.
 
-Try:
+If the Pico already had saved Wi-Fi, it may have booted straight into run mode
+as an Xbox controller. In the guided menu, choose **Use current Wi-Fi and stop**
+if you only updated firmware. If you need to change Wi-Fi, choose the option to
+reboot the running Pico into setup mode.
+
+If neither setup-mode USB nor Wi-Fi discovery appears, try:
 
 1. Unplug the Pico.
 2. Plug it back in normally, without holding BOOTSEL.
 3. Wait 5 seconds.
-4. Rerun setup.
+4. Run `.\couchlink.exe debug --status`.
+5. Rerun setup.
 
 If it still fails, flash again.
 
@@ -79,12 +122,17 @@ If the guided menu says `No Pico replied on Wi-Fi`, that is not a
 controller problem. It means the PC did not receive a UDP discovery reply
 from a running Pico.
 
+Before showing that message, Start streaming automatically checks whether a
+Pico is visible in USB debug mode with saved Wi-Fi. If it is, CouchLink asks
+the Pico to reboot back into Wi-Fi/controller mode and retries discovery.
+
 Try this in order:
 
 1. Confirm the Pico is powered and not sitting in BOOTSEL. If it appears
    as setup-mode USB, use `configure-wifi` first.
-2. Run `.\couchlink.exe test discover --all`.
-3. If the router admin page shows the Pico's IP, probe it directly:
+2. Run `.\couchlink.exe recover`, then choose **Start streaming** again.
+3. Run `.\couchlink.exe test discover --all`.
+4. If the router admin page shows the Pico's IP, probe it directly:
 
    ```powershell
    .\couchlink.exe test discover --ip 192.168.50.4
@@ -93,12 +141,12 @@ Try this in order:
 
    The guided menu also offers **Enter Pico IP manually** when automatic
    Wi-Fi discovery finds nothing.
-4. If the router name or password changed, run `.\couchlink.exe
+5. If the router name or password changed, run `.\couchlink.exe
    configure-wifi`.
-5. If `configure-wifi` cannot find the Pico, use the credential-wipe
+6. If `configure-wifi` cannot find the Pico, use the credential-wipe
    recovery in [[Setup and Flashing]], then run `configure-wifi` again.
-6. Run `.\couchlink.exe doctor`.
-7. Run `.\couchlink.exe bundle` and attach the ZIP to a bug report.
+7. Run `.\couchlink.exe doctor`.
+8. Run `.\couchlink.exe bundle` and attach the ZIP to a bug report.
 
 Common causes:
 
